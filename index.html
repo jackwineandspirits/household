@@ -1,773 +1,306 @@
-<title>The Daniels Dashboard</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jack and Gayle's Day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#FBF7EF;
-    --surface:#FFFFFF;
-    --surface-alt:#F2ECDC;
-    --border:#E3D9C0;
-    --text:#25323C;
-    --text-muted:#5C6B72;
-    --accent:#33665D;
-    --accent-strong:#234A43;
-    --accent-contrast:#FFFFFF;
-    --highlight-bg:#FCEDCB;
-    --highlight-border:#C08A2E;
-    --highlight-text:#5C4009;
-    --flag:#9C3B34;
-    --flag-bg:#F7E4DF;
-    --flag-border:#E3B7AC;
-    --shadow:rgba(37,50,60,0.08);
-    --pill-bg:#EDE4CC;
-    --pill-fg:#4C5A48;
-  }
+:root{
+  --bg:#f6f3ec; --card:#ffffff; --ink:#1b2a33; --muted:#5c6b73; --line:#d9d3c4;
+  --accent:#1f5f7a; --accent-soft:#dcebf1; --warn:#8a4b00; --warn-bg:#fff0d6;
+  --pill:#e8e2d2;
+  --base:clamp(18px,4.6vw,24px);
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:var(--base);line-height:1.35}
+body.night{--bg:#0b0f12;--card:#12181c;--ink:#b9c3c8;--muted:#7d8a90;--line:#222c32;--accent:#7fb2c6;--accent-soft:#16242b;--pill:#1b2328;--warn:#e0b068;--warn-bg:#241c0e}
+main{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding:4px 0 12px;border-bottom:3px solid var(--ink)}
+#time{font-size:3.2em;font-weight:700;line-height:1;letter-spacing:-.02em}
+#date{font-size:1.25em;color:var(--muted)}
+#wx{font-size:1.25em;text-align:right}
+#wx b{font-size:1.5em}
+#verse{margin:14px 0 6px;font-style:italic;color:var(--muted)}
+#verse span{font-style:normal;font-weight:700;color:var(--ink)}
+#banner{display:none;margin:12px 0;padding:12px 16px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:700}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 8px;font-size:1.1em;font-weight:700;color:var(--accent)}
+.day{margin:10px 0 2px;font-weight:700;color:var(--muted)}
+.row{display:flex;gap:14px;padding:6px 0;border-top:1px solid var(--line);align-items:baseline}
+.row:first-of-type{border-top:0}
+.t{min-width:5.6em;font-weight:700;color:var(--accent)}
+.what{flex:1}
+.next{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.next .lbl{font-size:.8em;color:var(--muted)}
+.next .big{font-size:1.5em;font-weight:700}
+.grp{margin:12px 0 2px;font-weight:700;color:var(--muted)}
+.med{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+.med .n{font-weight:700}
+.med .d{color:var(--muted)}
+.pill{margin-left:auto;font-size:.7em;background:var(--pill);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.tag{display:inline-block;background:var(--pill);border-radius:99px;padding:3px 14px;margin:3px 6px 3px 0;font-size:.9em}
+.empty{color:var(--muted)}
+.asof{font-size:.7em;color:var(--muted);margin-top:8px}
+footer{margin:18px 0 30px;font-size:.75em;color:var(--muted);text-align:center}
+.screen{display:block}
 
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#12181B;
-      --surface:#1B2226;
-      --surface-alt:#212A2E;
-      --border:#333F44;
-      --text:#EEE8DA;
-      --text-muted:#A9B4B7;
-      --accent:#6FB6A6;
-      --accent-strong:#8FCBBC;
-      --accent-contrast:#0E1C19;
-      --highlight-bg:#3A2E12;
-      --highlight-border:#D9A64A;
-      --highlight-text:#F3D384;
-      --flag:#E38F86;
-      --flag-bg:#3A211E;
-      --flag-border:#5C332D;
-      --shadow:rgba(0,0,0,0.45);
-      --pill-bg:#2A3128;
-      --pill-fg:#C9D2BF;
-    }
-  }
-  :root[data-theme="dark"]{
-    --bg:#12181B;
-    --surface:#1B2226;
-    --surface-alt:#212A2E;
-    --border:#333F44;
-    --text:#EEE8DA;
-    --text-muted:#A9B4B7;
-    --accent:#6FB6A6;
-    --accent-strong:#8FCBBC;
-    --accent-contrast:#0E1C19;
-    --highlight-bg:#3A2E12;
-    --highlight-border:#D9A64A;
-    --highlight-text:#F3D384;
-    --flag:#E38F86;
-    --flag-bg:#3A211E;
-    --flag-border:#5C332D;
-    --shadow:rgba(0,0,0,0.45);
-    --pill-bg:#2A3128;
-    --pill-fg:#C9D2BF;
-  }
-
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:"Public Sans", -apple-system, "Segoe UI", sans-serif;
-    line-height:1.45;
-    -webkit-font-smoothing:antialiased;
-  }
-  h1,h2,h3{
-    font-family:"Fraunces", Georgia, serif;
-    font-weight:600;
-    text-wrap:balance;
-    margin:0;
-  }
-  ::selection{ background:var(--accent); color:var(--accent-contrast); }
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
-  }
-
-  .wrap{
-    max-width:1400px;
-    margin:0 auto;
-    padding:clamp(14px,2.4vw,34px);
-    display:flex;
-    flex-direction:column;
-    gap:clamp(16px,2vw,28px);
-  }
-
-  /* ---------- Header ---------- */
-  header.top{
-    background:var(--surface);
-    border:1px solid var(--border);
-    color:var(--text);
-    border-radius:16px;
-    padding:clamp(10px,1.4vw,16px) clamp(14px,2vw,24px);
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
-    gap:clamp(8px,1.2vw,16px);
-    box-shadow:0 4px 16px var(--shadow);
-  }
-  header.top .date-block{ min-width:200px; }
-  header.top .weekday{
-    font-family:"Fraunces", serif;
-    font-weight:700;
-    font-size:clamp(16px,1.7vw,22px);
-    letter-spacing:.2px;
-    color:var(--accent);
-  }
-  header.top .fulldate{
-    font-size:clamp(11.5px,1vw,14px);
-    color:var(--text-muted);
-    margin-top:1px;
-  }
-  header.top .verse{
-    font-style:italic;
-    font-size:clamp(11.5px,0.92vw,13.5px);
-    max-width:460px;
-    margin-top:5px;
-    color:var(--text);
-    opacity:.85;
-  }
-  header.top .clock-block{ text-align:center; }
-  header.top .clock{
-    font-family:"Public Sans", sans-serif;
-    font-weight:800;
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(34px,5vw,62px);
-    line-height:1;
-    letter-spacing:-1px;
-    color:var(--accent);
-  }
-  header.top .clock .ampm{
-    font-size:0.32em;
-    font-weight:700;
-    margin-left:6px;
-    opacity:.75;
-  }
-  header.top .updated{
-    margin-top:4px;
-    font-size:clamp(10px,0.82vw,12px);
-    color:var(--text-muted);
-    letter-spacing:.02em;
-  }
-  header.top .weather{
-    text-align:right;
-    min-width:150px;
-  }
-  header.top .weather .temp{
-    font-size:clamp(22px,2.4vw,32px);
-    font-weight:800;
-    line-height:1;
-    color:var(--text);
-  }
-  header.top .weather .cond{
-    font-size:clamp(11.5px,1vw,14px);
-    color:var(--text-muted);
-    margin-top:2px;
-  }
-  header.top .weather .place{
-    font-size:clamp(10px,0.9vw,12.5px);
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    margin-top:3px;
-    opacity:.8;
-  }
-
-  /* ---------- Section shell ---------- */
-  section{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:20px;
-    padding:clamp(18px,2vw,28px);
-    box-shadow:0 4px 16px var(--shadow);
-  }
-  section > h2{
-    font-size:clamp(20px,2vw,28px);
-    color:var(--accent);
-    margin-bottom:clamp(12px,1.4vw,20px);
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  section > h2 .eyebrow{
-    font-family:"Public Sans",sans-serif;
-    font-weight:700;
-    font-size:0.4em;
-    text-transform:uppercase;
-    letter-spacing:.09em;
-    color:var(--text-muted);
-    background:var(--surface-alt);
-    padding:4px 10px;
-    border-radius:999px;
-  }
-
-  /* ---------- Grid layout ---------- */
-  .grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:clamp(16px,2vw,28px);
-    grid-template-areas:
-      "appt"
-      "email"
-      "exercises"
-      "meds"
-      "tags";
-  }
-  @media (min-width:920px){
-    .grid{
-      grid-template-columns:1.5fr 1fr;
-      grid-template-areas:
-        "appt email"
-        "exercises exercises"
-        "meds meds"
-        "tags tags";
-    }
-  }
-  .sec-appt{grid-area:appt;}
-  .sec-exercises{grid-area:exercises;}
-  .sec-meds{grid-area:meds;}
-  .sec-email{grid-area:email;}
-  .sec-tags{grid-area:tags;}
-
-  /* ---------- Exercises ---------- */
-  .ex-cols{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:4px 28px;
-  }
-  @media (min-width:480px){
-    .ex-cols{ grid-template-columns:1fr 1fr; }
-  }
-  .ex-col .med-subhead{ margin-top:0; }
-  .ex-row{
-    padding:4px 2px;
-    border-top:1px solid var(--border);
-    font-size:clamp(13px,0.98vw,15px);
-    line-height:1.3;
-  }
-  .ex-row:first-child{ border-top:none; }
-
-  /* ---------- Appointments ---------- */
-  .next-appt{
-    background:var(--highlight-bg);
-    border:1px solid var(--highlight-border);
-    border-radius:12px;
-    padding:clamp(9px,1vw,13px) clamp(12px,1.3vw,16px);
-    margin-bottom:clamp(10px,1.2vw,14px);
-    display:flex;
-    flex-wrap:wrap;
-    align-items:baseline;
-    column-gap:12px;
-    row-gap:2px;
-  }
-  .next-appt .kicker{
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    font-size:clamp(10px,0.85vw,11.5px);
-    color:var(--highlight-text);
-    flex-basis:100%;
-    margin-bottom:1px;
-  }
-  .next-appt .title{
-    font-family:"Fraunces",serif;
-    font-weight:700;
-    font-size:clamp(16px,1.4vw,19px);
-    color:var(--text);
-  }
-  .next-appt .meta{
-    font-size:clamp(12.5px,0.95vw,14.5px);
-    color:var(--text-muted);
-    display:flex;
-    flex-wrap:wrap;
-    gap:4px 10px;
-  }
-  .next-appt .meta b{ font-variant-numeric:tabular-nums; color:var(--text); font-weight:700; }
-
-  .appt-list{
-    display:flex;
-    flex-direction:column;
-    gap:2px;
-  }
-  .appt-row{
-    display:flex;
-    gap:clamp(10px,1.4vw,18px);
-    align-items:flex-start;
-    padding:clamp(10px,1.2vw,14px) 4px;
-    border-top:1px solid var(--border);
-  }
-  .appt-row .when{
-    min-width:112px;
-    font-weight:700;
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(14px,1.1vw,17px);
-    color:var(--accent);
-    line-height:1.3;
-  }
-  .appt-row .when .d{ display:block; color:var(--text-muted); font-weight:600; font-size:0.82em; }
-  .appt-row .what{ flex:1; min-width:0; }
-  .appt-row .what .name{ font-weight:700; font-size:clamp(15px,1.15vw,18px); }
-  .appt-row .what .loc{ color:var(--text-muted); font-size:clamp(13px,1vw,15px); margin-top:2px; }
-  .appt-row .flag{
-    margin-top:8px;
-    display:flex;
-    gap:8px;
-    align-items:flex-start;
-    background:var(--flag-bg);
-    border:1px solid var(--flag-border);
-    color:var(--flag);
-    border-radius:10px;
-    padding:8px 10px;
-    font-size:clamp(12.5px,0.98vw,14.5px);
-    font-weight:600;
-  }
-
-  /* ---------- Medications ---------- */
-  .med-subhead{
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:.07em;
-    font-size:clamp(11px,0.95vw,12.5px);
-    color:var(--text-muted);
-    margin:clamp(9px,1.1vw,13px) 0 5px;
-  }
-  .med-subhead:first-child{ margin-top:0; }
-  .med-grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:0;
-  }
-  @media (min-width:640px){
-    .med-grid{ grid-template-columns:1fr 1fr; }
-  }
-  .med-row{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:10px;
-    padding:clamp(4px,0.55vw,6px) 4px;
-    border-top:1px solid var(--border);
-  }
-  .med-row .info{ min-width:0; }
-  .med-row .name{ font-weight:700; font-size:clamp(13.5px,1.02vw,15.5px); }
-  .med-row .dose{ color:var(--text-muted); font-size:clamp(12px,0.9vw,13.5px); margin-top:0; }
-  .pill{
-    flex:none;
-    font-size:clamp(10.5px,0.8vw,12px);
-    font-weight:700;
-    padding:3px 10px;
-    border-radius:999px;
-    white-space:nowrap;
-    background:var(--pill-bg);
-    color:var(--pill-fg);
-  }
-
-  .med-note{
-    margin-top:clamp(9px,1.1vw,13px);
-    background:var(--surface-alt);
-    border-radius:12px;
-    padding:clamp(9px,1vw,12px);
-    font-size:clamp(12.5px,0.95vw,14px);
-    color:var(--text);
-  }
-  .med-note div + div{ margin-top:4px; }
-  .med-note b{ color:var(--accent); }
-
-  /* ---------- Email ---------- */
-  .mail-list{ display:flex; flex-direction:column; }
-  .mail-row{
-    padding:clamp(9px,1vw,12px) 4px;
-    border-top:1px solid var(--border);
-  }
-  .mail-row .subj{ font-weight:700; font-size:clamp(14px,1.05vw,16px); }
-  .mail-row .from{ color:var(--text-muted); font-size:clamp(11.5px,0.85vw,13px); text-transform:uppercase; letter-spacing:.04em; margin-top:1px;}
-  .mail-row .note{ font-size:clamp(13px,0.98vw,14.5px); margin-top:4px; color:var(--text); }
-  .mail-row .when{ font-size:clamp(11px,0.85vw,12.5px); color:var(--text-muted); margin-top:4px; }
-
-  /* ---------- Health tags ---------- */
-  .sec-tags{
-    background:transparent;
-    border:none;
-    box-shadow:none;
-    padding:6px clamp(6px,1vw,12px);
-    text-align:center;
-  }
-  .sec-tags .label{
-    font-size:clamp(11px,0.9vw,13px);
-    text-transform:uppercase;
-    letter-spacing:.14em;
-    color:var(--text-muted);
-    margin-bottom:10px;
-  }
-  .tag-row{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:8px;
-  }
-  .tag-row .pill{ font-size:clamp(11.5px,0.85vw,13px); padding:6px 14px; opacity:.85; }
-
-  /* ---------- Night mode ---------- */
-  .night-screen{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:#05070A;
-    color:#5B6874;
-    z-index:9999;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:14px;
-  }
-  html.night .night-screen{ display:flex; }
-  html.night .wrap{ display:none; }
-  .night-screen .n-clock{
-    font-family:"Public Sans",sans-serif;
-    font-weight:700;
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(52px,14vw,180px);
-    line-height:1;
-    letter-spacing:-2px;
-  }
-  .night-screen .n-clock .ampm{ font-size:0.28em; margin-left:8px; }
-  .night-screen .n-date{
-    font-family:"Fraunces",serif;
-    font-size:clamp(15px,2.2vw,26px);
-    color:#414D57;
-  }
+/* TV mode: big text, three screens that rotate */
+body.tv{--base:clamp(22px,1.85vw,40px)}
+body.tv #time{font-size:2.6em}
+body.tv header{padding-bottom:1vh}
+body.tv #verse{margin:1vh 0 0}
+body.tv #apptList{columns:2;column-gap:3vw}
+body.tv #medList{columns:3;column-gap:2vw;font-size:.9em}
+body.tv .med{padding:3px 0}
+body.tv #apptList .next{column-span:all}
+body.tv .grp,body.tv .day{break-after:avoid}
+body.tv .row,body.tv .med{break-inside:avoid}
+body.tv main{max-width:none;padding:2vh 3vw;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+body.tv section{margin:1.2vh 0}
+body.tv .screen{display:none}
+body.tv .screen.on{display:block;flex:1;overflow:hidden}
+body.tv .cols{columns:2;column-gap:2.5vw}
+body.tv .cols>*{break-inside:avoid}
+body.tv #dots{display:flex;gap:10px;justify-content:center;margin-top:6px}
+#dots{display:none}
+#dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+#dots i.on{background:var(--accent)}
+body.night #wx,body.night #verse{display:none}
+body.night .hide-night{display:none}
+@media (prefers-reduced-motion:no-preference){.screen.on{animation:f .6s ease}}
+@keyframes f{from{opacity:.0}to{opacity:1}}
 </style>
-
-<div class="night-screen" id="nightScreen">
-  <div class="n-clock" id="nightClock">--:--<span class="ampm">AM</span></div>
-  <div class="n-date" id="nightDate">&nbsp;</div>
-</div>
-
-<div class="wrap">
-
-  <header class="top">
-    <div class="date-block">
-      <div class="weekday" id="weekday">&nbsp;</div>
-      <div class="fulldate" id="fulldate">&nbsp;</div>
-      <div class="verse" id="verse">&nbsp;</div>
-    </div>
-    <div class="clock-block">
-      <div class="clock" id="clock">--:--<span class="ampm">AM</span></div>
-      <div class="updated" id="updated">Last updated: Sunday, September 6, 2026 &middot; 11:40 AM ET</div>
-    </div>
-    <div class="weather">
-      <div class="temp">92&deg;</div>
-      <div class="cond">Partly Sunny &middot; Feels 110&deg;</div>
-      <div class="place">Sarasota, FL</div>
-    </div>
+</head>
+<body>
+<main>
+  <header>
+    <div><div id="time">--:--</div><div id="date"></div></div>
+    <div id="wx">Weather…</div>
   </header>
+  <div id="verse"></div>
+  <div id="banner"></div>
 
-  <div class="grid">
-
-    <section class="sec-appt">
-      <h2>Appointments <span class="eyebrow">Medical &middot; Important &middot; Phone</span></h2>
-
-      <div class="next-appt">
-        <div class="kicker">Next Up</div>
-        <div class="title">Santo Monthly Call</div>
-        <div class="meta"><b>12:30 PM</b> <span>&middot;</span> <span>Monday, September 7</span></div>
-      </div>
-
-      <div class="appt-list">
-        <div class="appt-row">
-          <div class="when">Sep 8<span class="d">Tue &middot; 10:00 AM</span></div>
-          <div class="what">
-            <div class="name">Manicure &amp; Pedicure &mdash; Colibri Day Spa</div>
-            <div class="loc">3590 S Tuttle Ave, Sarasota, FL 34239</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 8<span class="d">Tue &middot; 3:30 PM</span></div>
-          <div class="what">
-            <div class="name">Tonya Steed &mdash; Audiologist</div>
-            <div class="loc">5432 Bee Ridge Rd, Suite 170, Sarasota, FL 34233</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 14<span class="d">Mon &middot; 8:30 AM</span></div>
-          <div class="what">
-            <div class="name">Pacemaker Check &mdash; Dr. Class</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 15<span class="d">Tue &middot; 9:00 AM</span></div>
-          <div class="what">
-            <div class="name">Medication reminder</div>
-            <div class="flag">&#9888; Stop taking Aspirin</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 15<span class="d">Tue &middot; 12:30 PM</span></div>
-          <div class="what">
-            <div class="name">Rick Waid &mdash; Physical Therapy</div>
-            <div class="loc">941&#8209;735&#8209;4207</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 17<span class="d">Thu &middot; 9:00 AM</span></div>
-          <div class="what">
-            <div class="name">Camila (Empath) &mdash; Catheter change</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 18<span class="d">Fri &middot; 11:00 AM</span></div>
-          <div class="what">
-            <div class="name">Catherine &mdash; Tidewater Total Mind Care</div>
-            <div class="loc">2650 Bahia Vista St, Suite 204, Sarasota, FL 34239</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 22<span class="d">Tue &middot; 10:45 AM</span></div>
-          <div class="what">
-            <div class="name">Cleveland Clinic &mdash; Executive Health Day (Day 1 of 2)</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 23<span class="d">Wed &middot; 9:00 AM</span></div>
-          <div class="what">
-            <div class="name">Cleveland Clinic &mdash; Executive Health Day (Day 2 of 2)</div>
-          </div>
-        </div>
-        <div class="appt-row">
-          <div class="when">Sep 24<span class="d">Thu &middot; 10:00 AM</span></div>
-          <div class="what">
-            <div class="name">6th Infusion</div>
-            <div class="flag">&#9888; Take Zyrtec + Tylenol 2 hrs before infusion</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec-email">
-      <h2>From Your Email</h2>
-      <div class="mail-list">
-        <div class="mail-row">
-          <div class="subj">New Electronic MSN Available</div>
-          <div class="from">Medicare.gov</div>
-          <div class="note">A new Medicare Summary Notice is ready to view in Jack&rsquo;s Medicare account.</div>
-          <div class="when">Sep 6</div>
-        </div>
-        <div class="mail-row">
-          <div class="subj">New Medical Record Document</div>
-          <div class="from">MyChart &middot; Cleveland Clinic</div>
-          <div class="note">A new release of Jack&rsquo;s patient health information is available to review.</div>
-          <div class="when">Sep 4</div>
-        </div>
-        <div class="mail-row">
-          <div class="subj">Payment Confirmation Received</div>
-          <div class="from">MyChart &middot; Cleveland Clinic</div>
-          <div class="note">$195 pre&#8209;payment for an upcoming visit processed on an Amex ending 2012; receipt in MyChart.</div>
-          <div class="when">Sep 4</div>
-        </div>
-        <div class="mail-row">
-          <div class="subj">Dr Price, MD &mdash; Introduction to Dr Mourad, MD</div>
-          <div class="from">Manasota Med &middot; Concierge Medical Services</div>
-          <div class="note">After 27 years, Dr. Bart Price is stepping away; Dr. Mourad is introduced as the transition.</div>
-          <div class="when">Sep 3</div>
-        </div>
-        <div class="mail-row">
-          <div class="subj">New Appointment to Schedule</div>
-          <div class="from">MyChart &middot; Cleveland Clinic</div>
-          <div class="note">A new scheduling ticket is open &mdash; earliest availability is 9/25.</div>
-          <div class="when">Sep 2</div>
-        </div>
-        <div class="mail-row">
-          <div class="subj">October Membership Renewal</div>
-          <div class="from">Manasota Med &middot; Concierge Medical Services</div>
-          <div class="note">Annual Concierge Medical Services membership is due for renewal on October 1st.</div>
-          <div class="when">Sep 2</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec-exercises">
-      <h2>Exercises</h2>
-
-      <div class="ex-cols">
-        <div class="ex-col">
-          <div class="med-subhead">Sitting</div>
-          <div class="ex-list">
-            <div class="ex-row">10 toe taps/raises</div>
-            <div class="ex-row">10 heel taps/raises</div>
-            <div class="ex-row">10 leg lifts</div>
-            <div class="ex-row">10 knee extensions</div>
-            <div class="ex-row">5 sit to stand</div>
-          </div>
-        </div>
-        <div class="ex-col">
-          <div class="med-subhead">At the Counter</div>
-          <div class="ex-list">
-            <div class="ex-row">10 standing calf raises, tip toe</div>
-            <div class="ex-row">10 side toe taps &mdash; don&rsquo;t drag feet</div>
-            <div class="ex-row">10 hamstring curls &mdash; bend leg at knee</div>
-            <div class="ex-row">10 knee&#8209;up marches</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="med-note">
-        <div><b>Also:</b> 10 minutes on the bike</div>
-        <div><b>Minimum:</b> once a day, 3 times a week</div>
-        <div><b>Ideally:</b> twice a day, every day</div>
-      </div>
-    </section>
-
-    <section class="sec-meds">
-      <h2>Medications</h2>
-
-      <div class="med-subhead">Prescriptions</div>
-      <div class="med-grid">
-        <div class="med-row"><div class="info"><div class="name">Colesevelam</div><div class="dose">625mg &middot; 1 tab, 4x daily</div></div><span class="pill">Cholesterol</span></div>
-        <div class="med-row"><div class="info"><div class="name">Omeprazole ER</div><div class="dose">40mg &middot; 1 pill, AM &amp; PM</div></div><span class="pill">GI</span></div>
-        <div class="med-row"><div class="info"><div class="name">Mometasone Nasal Spray</div><div class="dose">50mcg &middot; 1 spray, 2x daily</div></div><span class="pill">Sinus</span></div>
-        <div class="med-row"><div class="info"><div class="name">Ipratropium Nasal Spray</div><div class="dose">42mcg &middot; 1 spray, 2x daily</div></div><span class="pill">Sinus</span></div>
-        <div class="med-row"><div class="info"><div class="name">Ferrous Sulfate</div><div class="dose">325mg &middot; 1 tab every other day</div></div><span class="pill">Anemia</span></div>
-        <div class="med-row"><div class="info"><div class="name">Sertraline (Zoloft)</div><div class="dose">150mg &middot; 1x daily</div></div><span class="pill">Mood</span></div>
-        <div class="med-row"><div class="info"><div class="name">Nitrofurantoin Monohydrate</div><div class="dose">100mg &middot; 2x daily</div></div><span class="pill">Urology</span></div>
-        <div class="med-row"><div class="info"><div class="name">Clopidogrel (Plavix)</div><div class="dose">75mg &middot; 1x daily</div></div><span class="pill">Cardiac</span></div>
-        <div class="med-row"><div class="info"><div class="name">Indomethacin</div><div class="dose">25mg &middot; 3x daily with food or milk</div></div><span class="pill">Pain</span></div>
-        <div class="med-row"><div class="info"><div class="name">Baby Aspirin</div><div class="dose">1x daily</div></div><span class="pill">Cardiac</span></div>
-      </div>
-
-      <div class="med-subhead">Supplements</div>
-      <div class="med-grid">
-        <div class="med-row"><div class="info"><div class="name">Heliocare Advanced</div><div class="dose">2 capsules, 1x daily</div></div><span class="pill">Skin</span></div>
-        <div class="med-row"><div class="info"><div class="name">Thorne Omega&#8209;3 + CoQ10</div><div class="dose">1 capsule, 2x daily</div></div><span class="pill">Cardiac</span></div>
-        <div class="med-row"><div class="info"><div class="name">Vitamin D3+K2 (w/ coconut oil)</div><div class="dose">1 tab, 1x daily</div></div><span class="pill">Bone</span></div>
-      </div>
-
-      <div class="med-note">
-        <div><b>As needed:</b> Tramadol 50mg &mdash; for headaches <span class="pill" style="margin-left:6px;">Pain</span></div>
-        <div><b>If headache persists 1 wk:</b> Divalproex ER 250mg &mdash; 1 tab daily, then 2 tabs daily <span class="pill" style="margin-left:6px;">Neurology</span></div>
-        <div><b>Only before dental visits:</b> Amoxicillin 500mg &mdash; 4 tablets, 1 hour before appointment <span class="pill" style="margin-left:6px;">Dental</span></div>
-      </div>
-    </section>
-
-    <div class="sec-tags">
-      <div class="label">Health Focus</div>
-      <div class="tag-row">
-        <span class="pill">Neurology</span>
-        <span class="pill">Cardiac</span>
-        <span class="pill">Urology</span>
-        <span class="pill">GI</span>
-        <span class="pill">Sinus</span>
-        <span class="pill">Mood</span>
-        <span class="pill">Cholesterol</span>
-      </div>
+  <div class="screen on" id="s1"><section id="appts"><h2>Coming up</h2><div id="apptList" class="empty">Loading…</div></section></div>
+  <div class="screen" id="s2"><section id="meds"><h2>Medications</h2><div id="medList" class="empty">Loading…</div></section></div>
+  <div class="screen" id="s3">
+    <div class="cols">
+      <section id="docs"><h2>Doctors</h2><div id="docList" class="empty"></div></section>
+      <section id="mail"><h2>From your email</h2><div id="mailList" class="empty"></div></section>
+      <section id="ex"><h2>Exercises</h2><div id="exList" class="empty"></div></section>
     </div>
-
   </div>
-
-</div>
+  <div id="dots"><i class="on"></i><i></i><i></i></div>
+  <footer id="foot"></footer>
+</main>
 
 <script>
-(function(){
-  var verses = [
-    ["The Lord is my shepherd; I shall not want.","Psalm 23:1"],
-    ["Be still, and know that I am God.","Psalm 46:10"],
-    ["I can do all things through Christ which strengtheneth me.","Philippians 4:13"],
-    ["Trust in the Lord with all thine heart.","Proverbs 3:5"],
-    ["This is the day which the Lord hath made; we will rejoice and be glad in it.","Psalm 118:24"],
-    ["The Lord is my light and my salvation; whom shall I fear?","Psalm 27:1"],
-    ["Cast thy burden upon the Lord, and he shall sustain thee.","Psalm 55:22"],
-    ["Fear thou not; for I am with thee.","Isaiah 41:10"],
-    ["The joy of the Lord is your strength.","Nehemiah 8:10"],
-    ["Weeping may endure for a night, but joy cometh in the morning.","Psalm 30:5"],
-    ["Give thanks unto the Lord, for he is good.","Psalm 107:1"],
-    ["Let not your heart be troubled.","John 14:1"],
-    ["The Lord bless thee, and keep thee.","Numbers 6:24"],
-    ["In quietness and in confidence shall be your strength.","Isaiah 30:15"],
-    ["He giveth power to the faint.","Isaiah 40:29"],
-    ["Rejoice in the Lord alway: and again I say, Rejoice.","Philippians 4:4"],
-    ["My grace is sufficient for thee.","2 Corinthians 12:9"],
-    ["The eternal God is thy refuge.","Deuteronomy 33:27"],
-    ["Delight thyself also in the Lord.","Psalm 37:4"],
-    ["Thou wilt keep him in perfect peace, whose mind is stayed on thee.","Isaiah 26:3"],
-    ["The Lord thy God in the midst of thee is mighty.","Zephaniah 3:17"],
-    ["Great is thy faithfulness.","Lamentations 3:23"],
-    ["I will lift up mine eyes unto the hills, from whence cometh my help.","Psalm 121:1"],
-    ["As for God, his way is perfect.","Psalm 18:30"],
-    ["The name of the Lord is a strong tower.","Proverbs 18:10"],
-    ["Be of good courage, and he shall strengthen thine heart.","Psalm 31:24"],
-    ["Commit thy way unto the Lord; trust also in him.","Psalm 37:5"],
-    ["It is good to give thanks unto the Lord.","Psalm 92:1"],
-    ["Ye shall know the truth, and the truth shall make you free.","John 8:32"],
-    ["Bless the Lord, O my soul.","Psalm 103:1"],
-    ["The Lord is good, a strong hold in the day of trouble.","Nahum 1:7"],
-    ["God is our refuge and strength, a very present help in trouble.","Psalm 46:1"],
-    ["Thou art my hiding place; thou shalt preserve me from trouble.","Psalm 32:7"],
-    ["The Lord is nigh unto them that are of a broken heart.","Psalm 34:18"],
-    ["Charity suffereth long, and is kind.","1 Corinthians 13:4"],
-    ["Love one another; as I have loved you.","John 13:34"],
-    ["Now abideth faith, hope, charity, these three.","1 Corinthians 13:13"],
-    ["The Lord will give strength unto his people.","Psalm 29:11"],
-    ["Blessed are the pure in heart: for they shall see God.","Matthew 5:8"],
-    ["The Lord is my strength and my shield.","Psalm 28:7"]
-  ];
+/* ====== SET THIS ONCE: the Apps Script web app URL (ends in /exec) ====== */
+var DATA_URL = "https://script.google.com/macros/s/AKfycbw66EfYZAQisbsUfpSokcf_fihkkIpF72IcAbf8qOPYZGi4AHRfdYTqfVi4bKpEzXH9/exec";
+/* ======================================================================= */
 
-  function dayOfYear(d){
-    var start = new Date(d.getFullYear(),0,0);
-    var diff = d - start;
-    return Math.floor(diff / 86400000);
-  }
+var TZ = "America/New_York";
+var LAT = 27.3364, LON = -82.5307;           // Sarasota
+var STALE_MS = 3 * 3600 * 1000;
+var REFETCH_MS = 10 * 60 * 1000;
+var RELOAD_MS = 6 * 3600 * 1000;
+var CACHE_KEY = "household.lastGood.v1";
+var q = new URLSearchParams(location.search);
+var T0 = Date.now();
+function now(){ var o = q.get("now"); return o ? new Date(new Date(o).getTime() + (Date.now()-T0)) : new Date(); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function $(id){ return document.getElementById(id); }
+function fmt(d,o){ return new Intl.DateTimeFormat("en-US",Object.assign({timeZone:TZ},o)).format(d); }
+function ymd(d){ return fmt(d,{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"); }
+function hourNY(d){ return parseInt(fmt(d,{hour:"numeric",hour12:false}),10)%24; }
 
-  function pad(n){ return n < 10 ? "0"+n : ""+n; }
+/* ---- verses (KJV), one per day of the month ---- */
+var VERSES = [
+["The Lord is my shepherd; I shall not want.","Psalm 23:1"],
+["Be strong and of a good courage; be not afraid.","Joshua 1:9"],
+["I can do all things through Christ which strengtheneth me.","Philippians 4:13"],
+["This is the day which the Lord hath made; we will rejoice and be glad in it.","Psalm 118:24"],
+["Trust in the Lord with all thine heart; and lean not unto thine own understanding.","Proverbs 3:5"],
+["The Lord is my light and my salvation; whom shall I fear?","Psalm 27:1"],
+["Cast thy burden upon the Lord, and he shall sustain thee.","Psalm 55:22"],
+["God is our refuge and strength, a very present help in trouble.","Psalm 46:1"],
+["They that wait upon the Lord shall renew their strength.","Isaiah 40:31"],
+["Fear thou not; for I am with thee.","Isaiah 41:10"],
+["The Lord is nigh unto them that are of a broken heart.","Psalm 34:18"],
+["Peace I leave with you, my peace I give unto you.","John 14:27"],
+["Casting all your care upon him; for he careth for you.","1 Peter 5:7"],
+["The joy of the Lord is your strength.","Nehemiah 8:10"],
+["Be still, and know that I am God.","Psalm 46:10"],
+["The Lord bless thee, and keep thee.","Numbers 6:24"],
+["Great is thy faithfulness.","Lamentations 3:23"],
+["Let not your heart be troubled: ye believe in God, believe also in me.","John 14:1"],
+["Thy word is a lamp unto my feet, and a light unto my path.","Psalm 119:105"],
+["Bless the Lord, O my soul, and forget not all his benefits.","Psalm 103:2"],
+["Rejoice in the Lord alway: and again I say, Rejoice.","Philippians 4:4"],
+["The Lord shall preserve thy going out and thy coming in.","Psalm 121:8"],
+["O give thanks unto the Lord; for he is good.","Psalm 107:1"],
+["Be careful for nothing; but in every thing by prayer and supplication let your requests be made known unto God.","Philippians 4:6"],
+["God is love.","1 John 4:8"],
+["Come unto me, all ye that labour and are heavy laden, and I will give you rest.","Matthew 11:28"],
+["With God all things are possible.","Matthew 19:26"],
+["Surely goodness and mercy shall follow me all the days of my life.","Psalm 23:6"],
+["Draw nigh to God, and he will draw nigh to you.","James 4:8"],
+["The Lord is good, a stronghold in the day of trouble.","Nahum 1:7"],
+["Thou wilt keep him in perfect peace, whose mind is stayed on thee.","Isaiah 26:3"]
+];
 
-  function getNow(){
-    var params = new URLSearchParams(window.location.search);
-    var d = new Date();
-    if (params.has('hour')){
-      d.setHours(parseInt(params.get('hour'),10) || 0, d.getMinutes(), d.getSeconds());
-    }
-    return d;
-  }
+/* ---- clock / date / night / verse ---- */
+function tickClock(){
+  var d = now();
+  $("time").textContent = fmt(d,{hour:"numeric",minute:"2-digit"});
+  $("date").textContent = fmt(d,{weekday:"long",month:"long",day:"numeric"});
+  var h = hourNY(d), night = (h>=22 || h<4);
+  if (q.get("night")==="1") night = true; if (q.get("night")==="0") night = false;
+  document.body.classList.toggle("night", night);
+  var dom = parseInt(fmt(d,{day:"numeric"}),10);
+  var v = VERSES[(dom-1)%VERSES.length];
+  $("verse").innerHTML = "“"+esc(v[0])+"” <span>"+esc(v[1])+"</span>";
+  renderAll();   // cheap; keeps past events hidden and the stale banner honest
+}
 
-  function renderVerse(d){
-    var v = verses[dayOfYear(d) % verses.length];
-    document.getElementById('verse').textContent = "\u201C" + v[0] + "\u201D \u2014 " + v[1] + " (KJV)";
-  }
+/* ---- layout mode ---- */
+function layout(){
+  var tv = q.get("tv")==="1" || (q.get("tv")!=="0" && q.get("phone")!=="1" && window.innerWidth>=1100 && window.innerWidth>window.innerHeight);
+  document.body.classList.toggle("tv", tv);
+  $("dots").style.display = tv ? "flex" : "none";
+  if (!tv) ["s1","s2","s3"].forEach(function(i){ $(i).classList.add("on"); });
+  else showScreen(screenIdx);
+}
+var screenIdx = 0;
+function showScreen(i){
+  screenIdx = i;
+  ["s1","s2","s3"].forEach(function(id,n){ $(id).classList.toggle("on", n===i); });
+  var dots = $("dots").children; for (var n=0;n<dots.length;n++) dots[n].classList.toggle("on", n===i);
+}
+function rotate(){
+  if (!document.body.classList.contains("tv")) return;
+  if (document.body.classList.contains("night")) { showScreen(0); return; }
+  showScreen((screenIdx+1)%3);
+}
 
-  function renderDate(d){
-    var weekdayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-    var monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-    document.getElementById('weekday').textContent = weekdayNames[d.getDay()];
-    document.getElementById('fulldate').textContent = monthNames[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
-    document.getElementById('nightDate').textContent = weekdayNames[d.getDay()] + ", " + monthNames[d.getMonth()] + " " + d.getDate();
-  }
+/* ---- data ---- */
+var DATA = null;
+function loadCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY)||"null"); } catch(e){ return null; } }
+function saveCache(d){ try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch(e){} }
+var fetchFailed = false;
+function fetchData(){
+  var url = q.get("data") || DATA_URL;
+  if (!/^https?:/.test(url) && !q.get("data")) { fetchFailed = true; renderAll(); return; }
+  var ctl = new AbortController(); var to = setTimeout(function(){ctl.abort();}, 20000);
+  fetch(url + (url.indexOf("?")>-1?"&":"?") + "t=" + Date.now(), {signal:ctl.signal, cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(j){ clearTimeout(to); if(!j || !j.sections) throw new Error("bad data"); DATA=j; fetchFailed=false; saveCache(j); renderAll(); })
+    .catch(function(){ clearTimeout(to); fetchFailed=true; if(!DATA) DATA = loadCache(); renderAll(); });
+}
 
-  function renderClock(d){
-    var h = d.getHours();
-    var m = pad(d.getMinutes());
-    var ampm = h >= 12 ? "PM" : "AM";
-    var h12 = h % 12; if (h12 === 0) h12 = 12;
-    var html = h12 + ":" + m + '<span class="ampm">' + ampm + '</span>';
-    document.getElementById('clock').innerHTML = html;
-    document.getElementById('nightClock').innerHTML = html;
-  }
+/* ---- rendering ---- */
+function dayLabel(dstr, today){
+  var t = new Date(today.getTime()+86400000);
+  if (dstr===ymd(today)) return "Today";
+  if (dstr===ymd(t)) return "Tomorrow";
+  var d = new Date(dstr+"T12:00:00Z");
+  return new Intl.DateTimeFormat("en-US",{timeZone:"UTC",weekday:"long",month:"long",day:"numeric"}).format(d);
+}
+function renderEvents(){
+  var el = $("apptList"); var n = now();
+  var items = ((DATA&&DATA.sections.events)||{items:[]}).items.filter(function(e){
+    if (e.allDay) return e.start >= ymd(n);
+    var end = new Date(e.end||e.start).getTime();
+    return end >= n.getTime();
+  }).sort(function(a,b){ return String(a.start)<String(b.start)?-1:String(a.start)>String(b.start)?1:0; });
+  // all-day events carry a plain date; keep them ahead of timed events that same day
+  items.sort(function(a,b){ var da=a.allDay?a.start:ymd(new Date(a.start)), db=b.allDay?b.start:ymd(new Date(b.start)); if(da!==db) return da<db?-1:1; if(a.allDay!==b.allDay) return a.allDay?-1:1; return 0; });
+  if (!items.length){ el.className="empty"; el.textContent = DATA ? "Nothing coming up." : "Loading…"; return; }
+  el.className=""; var html="", last="";
+  var first = items[0];
+  var ft = first.allDay ? "All day" : fmt(new Date(first.start),{hour:"numeric",minute:"2-digit"});
+  html += '<div class="next"><div class="lbl">Next up</div><div class="big">'+esc(first.title)+'</div><div>'+esc(dayLabel(first.allDay?first.start:ymd(new Date(first.start)),n))+' · '+esc(ft)+'</div></div>';
+  items.slice(1).forEach(function(e){
+    var ds = e.allDay ? e.start : ymd(new Date(e.start));
+    if (ds!==last){ html += '<div class="day">'+esc(dayLabel(ds,n))+'</div>'; last=ds; }
+    var tm = e.allDay ? "All day" : fmt(new Date(e.start),{hour:"numeric",minute:"2-digit"});
+    html += '<div class="row"><div class="t">'+esc(tm)+'</div><div class="what">'+esc(e.title)+'</div></div>';
+  });
+  el.innerHTML = html;
+}
+function renderMeds(){
+  var el=$("medList"); var items=((DATA&&DATA.sections.meds)||{items:[]}).items;
+  if(!items.length){ el.className="empty"; el.textContent = DATA?"No medication list yet.":"Loading…"; return; }
+  el.className=""; var groups={}, order=[];
+  items.forEach(function(m){ var g=m.group||"Medications"; if(!groups[g]){groups[g]=[];order.push(g);} groups[g].push(m); });
+  var html="";
+  order.forEach(function(g){
+    html += '<div class="grp">'+esc(g)+'</div>';
+    groups[g].forEach(function(m){
+      html += '<div class="med"><span class="n">'+esc(m.name)+'</span><span class="d">'+esc(m.dose||"")+(m.note?' · '+esc(m.note):'')+'</span>'+(m.category?'<span class="pill">'+esc(m.category)+'</span>':'')+'</div>';
+    });
+  });
+  el.innerHTML = html;
+}
+function renderDocs(){
+  var el=$("docList"); var items=((DATA&&DATA.sections.doctors)||{items:[]}).items;
+  if(!items.length){ el.textContent=""; return; }
+  el.className=""; el.innerHTML = items.map(function(d){ return '<div class="row"><div class="what"><b>'+esc(d.name)+'</b>'+(d.role?' <span class="empty">'+esc(d.role)+'</span>':'')+'</div></div>'; }).join("");
+}
+function renderMail(){
+  var el=$("mailList"); var items=((DATA&&DATA.sections.emails)||{items:[]}).items;
+  if(!items.length){ el.className="empty"; el.textContent="Nothing new."; return; }
+  el.className=""; el.innerHTML = items.map(function(m){ return '<div class="row"><div class="what"><b>'+esc(m.from)+'</b><br>'+esc(m.subject)+'</div></div>'; }).join("");
+}
+function renderEx(){
+  var el=$("exList"); var items=((DATA&&DATA.sections.exercises)||{items:[]}).items;
+  if(!items.length){ el.textContent=""; return; }
+  var html="", last="";
+  items.forEach(function(x){ if(x.group!==last){ html+='<div class="grp">'+esc(x.group)+'</div>'; last=x.group; } html+='<div>'+esc(x.text)+'</div>'; });
+  el.className=""; el.innerHTML=html;
+}
+function renderBanner(){
+  var b=$("banner"), msg="";
+  var gen = DATA && DATA.generatedAt ? new Date(DATA.generatedAt).getTime() : 0;
+  var age = now().getTime()-gen;
+  if (!DATA) msg = "Can’t reach the latest information right now. Retrying…";
+  else if (age>STALE_MS) msg = "This may be out of date. Last updated "+fmt(new Date(gen),{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Olin and Josh have been notified.";
+  else if (DATA.status && DATA.status.ok===false) msg = "Some information may be a little old.";
+  b.style.display = msg ? "block":"none"; b.textContent = msg;
+  var f=$("foot");
+  f.textContent = gen ? "Updated "+fmt(new Date(gen),{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+}
+var lastSig="";
+function renderAll(){
+  renderBanner();
+  var sig = JSON.stringify([DATA&&DATA.generatedAt, ymd(now()), fmt(now(),{hour:"numeric",minute:"2-digit"}), fetchFailed]);
+  if (sig===lastSig) return; lastSig=sig;
+  renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
+}
 
-  function isNight(h){
-    return (h >= 22 || h < 4);
-  }
+/* ---- weather ---- */
+var WX = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Foggy",48:"Foggy",51:"Light drizzle",53:"Drizzle",55:"Drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",80:"Showers",81:"Showers",82:"Heavy showers",95:"Thunderstorms",96:"Thunderstorms",99:"Thunderstorms"};
+function fetchWeather(){
+  var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1";
+  fetch(u).then(function(r){return r.json();}).then(function(j){
+    var c=j.current, d=j.daily;
+    $("wx").innerHTML="<b>"+Math.round(c.temperature_2m)+"°</b> "+esc(WX[c.weather_code]||"")+"<br>High "+Math.round(d.temperature_2m_max[0])+"° · Low "+Math.round(d.temperature_2m_min[0])+"° · Rain "+(d.precipitation_probability_max[0]||0)+"%";
+    try{localStorage.setItem("household.wx",$("wx").innerHTML);}catch(e){}
+  }).catch(function(){ try{var w=localStorage.getItem("household.wx"); if(w) $("wx").innerHTML=w; else $("wx").textContent="";}catch(e){} });
+}
 
-  function tick(){
-    var d = getNow();
-    renderClock(d);
-    renderDate(d);
-    renderVerse(d);
-    document.documentElement.classList.toggle('night', isNight(d.getHours()));
-  }
-
-  tick();
-  setInterval(tick, 15000);
-})();
+/* ---- start ---- */
+DATA = loadCache();
+layout(); tickClock(); fetchData(); fetchWeather();
+var forced = q.get("screen"); if (forced!==null) showScreen(parseInt(forced,10)||0);
+setInterval(tickClock, 15000);
+setInterval(fetchData, REFETCH_MS);
+setInterval(fetchWeather, 30*60*1000);
+if (forced===null) setInterval(rotate, 20000);
+window.addEventListener("resize", layout);
+setTimeout(function(){ location.reload(); }, RELOAD_MS);   // self-heal: fresh page code every 6 hours
 </script>
+</body>
+</html>
