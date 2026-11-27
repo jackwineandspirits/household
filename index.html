@@ -25,6 +25,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 #wx b{font-size:1.5em}
 #verse{margin:14px 0 6px;font-style:italic;color:var(--muted)}
 #verse span{font-style:normal;font-weight:700;color:var(--ink)}
+#bdays{display:none;margin:8px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft)}
+#bdays b{color:var(--accent)}
 #banner{display:none;margin:12px 0;padding:12px 16px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:700}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
 h2{margin:0 0 8px;font-size:1.1em;font-weight:700;color:var(--accent)}
@@ -80,6 +82,7 @@ body.night .hide-night{display:none}
     <div id="wx">Weather…</div>
   </header>
   <div id="verse"></div>
+  <div id="bdays"></div>
   <div id="banner"></div>
 
   <div id="grid">
@@ -262,6 +265,19 @@ function renderEx(){
   items.forEach(function(x){ if(x.group!==last){ html+='<div class="grp">'+esc(x.group)+'</div>'; last=x.group; } html+='<div>'+esc(x.text)+'</div>'; });
   el.className=""; el.innerHTML=html;
 }
+function renderBdays(){
+  var el=$("bdays"), n=now(), today=ymd(n);
+  var items=((DATA&&DATA.sections.birthdays)||{items:[]}).items.map(function(b){
+    var diff=Math.round((new Date(b.date+"T12:00:00Z")-new Date(today+"T12:00:00Z"))/86400000);
+    return {name:b.name,date:b.date,diff:diff};
+  }).filter(function(b){return b.diff>=0&&b.diff<=14;});
+  if(!items.length){ el.style.display="none"; return; }
+  el.innerHTML = items.map(function(b){
+    var when = b.diff===0 ? "today!" : b.diff===1 ? "tomorrow" : new Intl.DateTimeFormat("en-US",{timeZone:"UTC",weekday:"long",month:"short",day:"numeric"}).format(new Date(b.date+"T12:00:00Z"));
+    return "Birthday: <b>"+esc(b.name)+"</b> "+esc(when);
+  }).join(" &nbsp;·&nbsp; ");
+  el.style.display="block";
+}
 function renderBanner(){
   var b=$("banner"), msg="";
   var gen = DATA && DATA.generatedAt ? new Date(DATA.generatedAt).getTime() : 0;
@@ -278,7 +294,7 @@ function renderAll(){
   renderBanner();
   var sig = JSON.stringify([DATA&&DATA.generatedAt, ymd(now()), fmt(now(),{hour:"numeric",minute:"2-digit"}), fetchFailed]);
   if (sig===lastSig) return; lastSig=sig;
-  renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
+  renderBdays(); renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
 }
 
 /* ---- weather ---- */
