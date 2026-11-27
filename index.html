@@ -236,7 +236,7 @@ function renderEvents(){
     if (e.allDay) return e.start >= ymd(n);
     var end = new Date(e.end||e.start).getTime();
     return end >= n.getTime();
-  }).sort(function(a,b){ return String(a.start)<String(b.start)?-1:String(a.start)>String(b.start)?1:0; });
+  }).concat(((DATA&&DATA.sections.birthdays)||{items:[]}).items.map(function(b){ return {title:"Birthday: "+b.name,start:b.date,end:b.date,allDay:true}; }).filter(function(b){ return b.start>=ymd(n); })).sort(function(a,b){ return String(a.start)<String(b.start)?-1:String(a.start)>String(b.start)?1:0; });
   // all-day events carry a plain date; keep them ahead of timed events that same day
   items.sort(function(a,b){ var da=a.allDay?a.start:ymd(new Date(a.start)), db=b.allDay?b.start:ymd(new Date(b.start)); if(da!==db) return da<db?-1:1; if(a.allDay!==b.allDay) return a.allDay?-1:1; return 0; });
   if (!items.length){ el.className="empty"; el.textContent = DATA ? "Nothing coming up." : "Loading…"; return; }
@@ -312,7 +312,7 @@ function renderAll(){
   renderBanner();
   var sig = JSON.stringify([DATA&&DATA.generatedAt, ymd(now()), fmt(now(),{hour:"numeric",minute:"2-digit"}), fetchFailed]);
   if (sig===lastSig) return; lastSig=sig;
-  renderBdays(); renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
+  renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
   fit();
 }
 
