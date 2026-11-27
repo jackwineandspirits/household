@@ -65,6 +65,9 @@ body.tv section{margin:1.2vh 0}
 body.tv #grid{display:grid;grid-template-columns:1fr 1.3fr .9fr;gap:2.5vw;flex:1;min-height:0;overflow:hidden}
 body.tv .screen{display:block;overflow:hidden;min-height:0}
 body.tv .cols{columns:1}
+body.tv.scroll .screen{overflow-y:auto}
+body.tv #docList{columns:2;column-gap:1.5vw}
+body.tv #docList .row{break-inside:avoid;flex-wrap:wrap}
 body.tv .cols>*{break-inside:avoid}
 #dots{display:none}
 #dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
@@ -170,12 +173,27 @@ function tickClock(){
 }
 
 /* ---- layout mode ---- */
+function fit(){
+  var b=document.body, kids=$("apptList").children, i;
+  for(i=0;i<kids.length;i++) kids[i].style.display="";
+  b.style.removeProperty("--base"); b.classList.remove("scroll");
+  if(!b.classList.contains("tv")) return;
+  var px=Math.min(Math.max(15,window.innerWidth*0.013),30), floor=Math.max(14,window.innerWidth*0.0095);
+  var els=document.querySelectorAll("#grid .screen");
+  function over(){ for(var i=0;i<els.length;i++) if(els[i].scrollHeight>els[i].clientHeight+2) return true; return false; }
+  b.style.setProperty("--base",px+"px");
+  while(over() && px>floor){ px-=0.5; b.style.setProperty("--base",px+"px"); }
+  var s1=$("s1"); for(i=kids.length-1;i>1 && s1.scrollHeight>s1.clientHeight+2;i--) kids[i].style.display="none";
+  for(i=kids.length-1;i>1;i--){ if(kids[i].style.display==="none") continue; if(kids[i].className==="day") kids[i].style.display="none"; break; }
+  if(over()) b.classList.add("scroll");
+}
 function layout(){
   var tv = q.get("tv")==="1" || (q.get("tv")!=="0" && q.get("phone")!=="1" && window.innerWidth>=1100 && window.innerWidth>window.innerHeight);
   document.body.classList.toggle("tv", tv);
   $("dots").style.display = "none";
   if (!tv) ["s1","s2","s3"].forEach(function(i){ $(i).classList.add("on"); });
   else showScreen(screenIdx);
+  fit();
 }
 var screenIdx = 0;
 function showScreen(i){
@@ -295,6 +313,7 @@ function renderAll(){
   var sig = JSON.stringify([DATA&&DATA.generatedAt, ymd(now()), fmt(now(),{hour:"numeric",minute:"2-digit"}), fetchFailed]);
   if (sig===lastSig) return; lastSig=sig;
   renderBdays(); renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
+  fit();
 }
 
 /* ---- weather ---- */
