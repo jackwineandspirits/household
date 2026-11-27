@@ -48,23 +48,22 @@ footer{margin:18px 0 30px;font-size:.75em;color:var(--muted);text-align:center}
 .screen{display:block}
 
 /* TV mode: big text, three screens that rotate */
-body.tv{--base:clamp(22px,1.85vw,40px)}
+body.tv{--base:clamp(15px,1.3vw,30px)}
 body.tv #time{font-size:2.6em}
 body.tv header{padding-bottom:1vh}
 body.tv #verse{margin:1vh 0 0}
-body.tv #apptList{columns:2;column-gap:3vw}
-body.tv #medList{columns:3;column-gap:2vw;font-size:.9em}
+body.tv #apptList{columns:1}
+body.tv #medList{columns:2;column-gap:1.5vw;font-size:.85em}
 body.tv .med{padding:3px 0}
 body.tv #apptList .next{column-span:all}
 body.tv .grp,body.tv .day{break-after:avoid}
 body.tv .row,body.tv .med{break-inside:avoid}
 body.tv main{max-width:none;padding:2vh 3vw;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
 body.tv section{margin:1.2vh 0}
-body.tv .screen{display:none}
-body.tv .screen.on{display:block;flex:1;overflow:hidden}
-body.tv .cols{columns:2;column-gap:2.5vw}
+body.tv #grid{display:grid;grid-template-columns:1fr 1.3fr .9fr;gap:2.5vw;flex:1;min-height:0;overflow:hidden}
+body.tv .screen{display:block;overflow:hidden;min-height:0}
+body.tv .cols{columns:1}
 body.tv .cols>*{break-inside:avoid}
-body.tv #dots{display:flex;gap:10px;justify-content:center;margin-top:6px}
 #dots{display:none}
 #dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 #dots i.on{background:var(--accent)}
@@ -83,6 +82,7 @@ body.night .hide-night{display:none}
   <div id="verse"></div>
   <div id="banner"></div>
 
+  <div id="grid">
   <div class="screen on" id="s1"><section id="appts"><h2>Coming up</h2><div id="apptList" class="empty">Loading…</div></section></div>
   <div class="screen" id="s2"><section id="meds"><h2>Medications</h2><div id="medList" class="empty">Loading…</div></section></div>
   <div class="screen" id="s3">
@@ -91,6 +91,7 @@ body.night .hide-night{display:none}
       <section id="mail"><h2>From your email</h2><div id="mailList" class="empty"></div></section>
       <section id="ex"><h2>Exercises</h2><div id="exList" class="empty"></div></section>
     </div>
+  </div>
   </div>
   <div id="dots"><i class="on"></i><i></i><i></i></div>
   <footer id="foot"></footer>
@@ -169,7 +170,7 @@ function tickClock(){
 function layout(){
   var tv = q.get("tv")==="1" || (q.get("tv")!=="0" && q.get("phone")!=="1" && window.innerWidth>=1100 && window.innerWidth>window.innerHeight);
   document.body.classList.toggle("tv", tv);
-  $("dots").style.display = tv ? "flex" : "none";
+  $("dots").style.display = "none";
   if (!tv) ["s1","s2","s3"].forEach(function(i){ $(i).classList.add("on"); });
   else showScreen(screenIdx);
 }
@@ -298,7 +299,7 @@ var forced = q.get("screen"); if (forced!==null) showScreen(parseInt(forced,10)|
 setInterval(tickClock, 15000);
 setInterval(fetchData, REFETCH_MS);
 setInterval(fetchWeather, 30*60*1000);
-if (forced===null) setInterval(rotate, 20000);
+if (forced===null) void 0;
 window.addEventListener("resize", layout);
 setTimeout(function(){ location.reload(); }, RELOAD_MS);   // self-heal: fresh page code every 6 hours
 </script>
