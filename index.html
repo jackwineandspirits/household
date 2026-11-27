@@ -95,7 +95,6 @@ body.night .hide-night{display:none}
     <div class="cols">
       <section id="docs"><h2>Doctors</h2><div id="docList" class="empty"></div></section>
       <section id="mail"><h2>From your email</h2><div id="mailList" class="empty"></div></section>
-      <section id="ex"><h2>Exercises</h2><div id="exList" class="empty"></div></section>
     </div>
   </div>
   </div>
@@ -269,7 +268,7 @@ function renderMeds(){
 function renderDocs(){
   var el=$("docList"); var items=((DATA&&DATA.sections.doctors)||{items:[]}).items;
   if(!items.length){ el.textContent=""; return; }
-  el.className=""; el.innerHTML = items.map(function(d){ return '<div class="row"><div class="what"><b>'+esc(d.name)+'</b>'+(d.role?' <span class="empty">'+esc(d.role)+'</span>':'')+'</div></div>'; }).join("");
+  el.className=""; el.innerHTML = items.map(function(d){ return '<div class="row"><div class="what"><b>'+esc(String(d.name).replace(/[\s,]+(M\.?D\.?|D\.?O\.?|Facs|Facc|Fccp)\.?(?=[\s,]|$)/gi,'').replace(/[\s,]+$/,''))+'</b>'+(d.role?' <span class="empty">'+esc(d.role)+'</span>':'')+'</div></div>'; }).join("");
 }
 function renderMail(){
   var el=$("mailList"); var items=((DATA&&DATA.sections.emails)||{items:[]}).items;
@@ -312,7 +311,7 @@ function renderAll(){
   renderBanner();
   var sig = JSON.stringify([DATA&&DATA.generatedAt, ymd(now()), fmt(now(),{hour:"numeric",minute:"2-digit"}), fetchFailed]);
   if (sig===lastSig) return; lastSig=sig;
-  renderEvents(); renderMeds(); renderDocs(); renderMail(); renderEx();
+  renderEvents(); renderMeds(); renderDocs(); renderMail();
   fit();
 }
 
